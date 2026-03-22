@@ -307,8 +307,8 @@ export default function WhoWeAreSection() {
               [ 01 / About Us ]
             </h2>
             <div className="overflow-hidden">
-              <h1 className="char-reveal text-7xl md:text-9xl font-medium text-[#1a3d6d] tracking-tighter">
-                Our <span className="italic font-light">Essence.</span>
+              <h1 className="char-reveal lg:text-[6vw] text-7xl md:text-9xl font-medium text-[#1a3d6d] tracking-tighter">
+                Our<span className="italic font-light">Essence</span>
               </h1>
             </div>
           </div>

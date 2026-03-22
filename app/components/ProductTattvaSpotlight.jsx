@@ -119,6 +119,7 @@ export default function TattvaTactileWide() {
 
   return (
     <section 
+    id="product"
       ref={targetRef}
       className="relative w-full min-h-screen bg-[#f3f6fa] text-[#224682] py-24 px-6 lg:px-16 overflow-hidden font-sans"
     >

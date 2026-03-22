@@ -158,127 +158,118 @@
 
 
 
-
 "use client";
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import Link from "next/link";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import About from "./About";
 
-export default function HomeHero() {
+export default function SovereignProtocol() {
   const containerRef = useRef(null);
-  const videoRef = useRef(null);
+
+  // 1. SCROLL SYSTEM: Increased height to 300vh gives the sticky video more "lock time"
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+
+  // VIDEO LOCK: It stays centered, only scaling and blurring slightly
+  const videoScale = useTransform(smoothProgress, [0, 0.4], [1, 0.92]);
+  const videoRadius = useTransform(smoothProgress, [0, 0.4], ["0px", "40px"]);
+  const videoBlur = useTransform(smoothProgress, [0.1, 0.5], ["blur(0px)", "blur(15px)"]);
+  
+  // THE ABOUT PAGE: Rises from the bottom over the sticky video
+  const aboutY = useTransform(smoothProgress, [0.3, 0.8], ["100vh", "0vh"]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power4.inOut" } });
+      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
 
-      // Non-linear entrance: Video slides from right, Text slides from left
-      tl.fromTo(".video-frame", 
-        { x: "100%", clipPath: "inset(0% 0% 0% 100%)" },
-        { x: "0%", clipPath: "inset(0% 0% 0% 0%)", duration: 1.8 }
+      tl.fromTo(".lens-frame", 
+        { clipPath: "inset(50% 0% 50% 0%)" },
+        { clipPath: "inset(0% 0% 0% 0%)", duration: 2 }
       )
-      .from(".text-reveal", {
-        y: 100,
+      .from(".industrial-widget", {
+        x: 40,
         opacity: 0,
         stagger: 0.1,
-        duration: 1.2
-      }, "-=1")
-      .from(".ui-border", {
-        scaleX: 0,
-        stagger: 0.2,
-        duration: 1
+        duration: 1,
       }, "-=1");
-
-      // Organic Video Movement
-      gsap.to(videoRef.current, {
-        scale: 1.1,
-        duration: 20,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut"
-      });
     }, containerRef);
     return () => ctx.revert();
   }, []);
 
+  const widgetData = [
+    { id: "01", label: "CAPACITY", value: "100+", unit: "ASSETS" },
+    { id: "02", label: "NODES", value: "24", unit: "EXPERTS" },
+    { id: "03", label: "UPTIME", value: "99.9", unit: "PERCENT" },
+  ];
+
   return (
-    <section ref={containerRef} className="relative h-screen w-full bg-[#0a0a0a] overflow-hidden">
-      {/* 1. THE VIDEO: ASYMMETRIC FRAME */}
-      <div className="video-frame absolute inset-y-0 right-0 w-full lg:w-3/4 z-0">
-        <video
-          ref={videoRef}
-          autoPlay muted loop playsInline
-          className="w-full h-full object-cover grayscale-[0.3] hover:grayscale-0 transition-all duration-1000"
+    <main ref={containerRef} className="relative bg-[#fdfdfd] h-auto">
+      
+      {/* 1. THE STICKY VIDEO LAYER - Fixed to viewport until scroll finishes */}
+      <div className="sticky top-0 h-screen w-full flex items-center justify-center p-4 lg:p-2 md:p-10 z-10">
+        <motion.div 
+          style={{ scale: videoScale, borderRadius: videoRadius }}
+          className="lens-frame relative w-full h-full bg-black overflow-hidden shadow-[0_60px_100px_-20px_rgba(0,0,0,0.4)]"
         >
-          <source src="https://college.harvard.edu/sites/default/files/2024-04/Webpage%20Landing%20Cut%20%28Research%29_v1.mp4" type="video/mp4"/>
-        </video>
-        {/* Subtle texture overlay to remove the "clean digital" look */}
-        <div className="absolute inset-0 bg-black/20 mix-blend-overlay pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-transparent to-transparent" />
-      </div>
+          <motion.div style={{ filter: videoBlur }} className="w-full h-full">
+            <video autoPlay muted loop playsInline className="w-full h-full object-cover brightness-[0.7]">
+              <source src="https://college.harvard.edu/sites/default/files/2024-04/Webpage%20Landing%20Cut%20%28Research%29_v1.mp4" type="video/mp4"/>
+            </video>
+          </motion.div>
 
-      {/* 2. THE CONTENT: EDITORIAL LAYOUT */}
-      <div className="relative z-10 h-full flex flex-col justify-between p-8 lg:p-20 pointer-events-none">
-        
-        
-
-        {/* MAIN TYPOGRAPHY */}
-        <div className="max-w-4xl pointer-events-auto">
-          <div className="overflow-hidden">
-            <h1 className="text-reveal font-serif italic text-white text-6xl md:text-[9vw] leading-[0.9] tracking-tight">
-              Engineering <br />
-              <span className="font-sans font-black not-italic text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.5)]">
-                Secure
-              </span>
-              <br />
-              Intelligence.
+          {/* CAMBRIAN TEXT: Perfectly cut at baseline */}
+          <div className="absolute bottom-0 left-0 w-full flex justify-center translate-y-[52%] pointer-events-none">
+            <h1 className="text-[24vw] font-sans font-bold uppercase tracking-tighter text-white/90 mix-blend-overlay leading-none select-none">
+              cambrian
             </h1>
           </div>
 
-          <div className="mt-8 lg:mt-12 flex flex-col lg:flex-row items-start lg:items-center gap-10">
-            <div className="ui-border w-24 h-[1px] bg-blue-600 hidden lg:block" />
-            <p className="text-reveal max-w-sm text-white/50 font-sans text-sm md:text-base font-light leading-relaxed">
-              A forward-thinking collective dedicated to advanced research and next-generation engineering protocols.
-            </p>
+          {/* INDUSTRIAL WIDGETS: Right Middle (High-End Swiss Style) */}
+          <div className="absolute right-10 top-1/2 -translate-y-1/2 flex flex-col gap-3 z-20 pointer-events-none">
+            {widgetData.map((item) => (
+              <div key={item.id} className="industrial-widget group flex items-start gap-4">
+                <div className="flex flex-col items-end pt-1">
+                   <span className="font-mono text-[8px] text-white/30 tracking-widest uppercase">{item.id}</span>
+                   <div className="w-4 h-[1px] bg-white/20 mt-1" />
+                </div>
+                
+                <div className="bg-white/5 border border-white/10 backdrop-blur-3xl p-5 w-32 rounded-sm transition-all duration-500 hover:bg-white/10 hover:border-white/30">
+                   <div className="font-mono text-[7px] text-white/40 tracking-[0.3em] uppercase mb-1">{item.label}</div>
+                   <div className="flex items-baseline gap-1">
+                      <span className="text-white text-2xl font-black tracking-tighter">{item.value}</span>
+                      <span className="text-[8px] font-mono text-white/20 uppercase">{item.unit}</span>
+                   </div>
+                </div>
+              </div>
+            ))}
           </div>
-
-          <div className="mt-12 flex gap-8 pointer-events-auto">
-            <Link href="#technologies" className="text-reveal group relative">
-              <span className="text-white font-mono text-[10px] tracking-[0.5em] uppercase">Enter Archive</span>
-              <div className="h-[1px] w-0 bg-blue-600 transition-all group-hover:w-full mt-2" />
-            </Link>
-          </div>
-        </div>
-
-        {/* BOTTOM UI GRID */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pointer-events-auto">
-          {[
-            { label: "Stability", val: "99.99" },
-            { label: "Active_Nodes", val: "1.2k" },
-            { label: "Threat_Level", val: "Zero" },
-            { label: "Region", val: "Global" }
-          ].map((item, i) => (
-            <div key={i} className="group border-t border-white/10 pt-4 flex flex-col gap-2 transition-colors hover:border-blue-600">
-              <span className="text-white/20 font-mono text-[8px] uppercase tracking-[0.3em]">{item.label}</span>
-              <span className="text-white font-serif italic text-xl group-hover:text-blue-500 transition-colors">{item.val}</span>
-            </div>
-          ))}
-        </div>
+        </motion.div>
       </div>
 
-      {/* GLOBAL FONT IMPORTS (Avoids Build Error) */}
+      {/* 2. THE RISING CONTENT LAYER (Moves over the sticky video) */}
+      <motion.div 
+        style={{ y: aboutY }} 
+        className="relative z-30 min-h-screen w-full bg-[#fdfdfd] shadow-[-20px_-50px_120px_rgba(0,0,0,0.2)] rounded-t-[80px]"
+      >
+        <div id="about" className="relative pt-20">
+          
+           <About />
+        </div>
+      </motion.div>
+
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,700;1,300;1,700&family=Montserrat:wght@100;400;900&display=swap');
-        
-        h1, .font-serif {
-          font-family: 'Cormorant Garamond', serif;
-        }
-        
-        body, .font-sans {
-          font-family: 'Montserrat', sans-serif;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Geist+Mono:wght@100..900&display=swap');
+        .font-sans { font-family: 'Instrument Sans', sans-serif; }
+        .font-serif { font-family: 'Newsreader', serif; }
+        .font-mono { font-family: 'Geist Mono', monospace; }
       `}</style>
-    </section>
+
+    </main>
   );
 }

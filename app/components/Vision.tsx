@@ -358,7 +358,7 @@ export default function KineticVision() {
   }, []);
 
   return (
-    <section className="relative h-[120vh] w-full bg-[#fdfdfd] overflow-hidden font-sans pt-32 lg:pt-48">
+    <section id="vision" className="relative h-[120vh] w-full bg-[#fdfdfd] overflow-hidden font-sans pt-32 lg:pt-48">
       
       {/* THREE.JS BACKGROUND PARTICLES */}
       <div className="absolute inset-0 z-0 pointer-events-none opacity-40">

@@ -518,115 +518,176 @@
 
 
 
-
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { gsap } from "gsap";
 import Link from "next/link";
+import Image from "next/image";
 
 const links = [
-  { id: "01", name: "Core", href: "/" },
-  { id: "02", name: "Vision", href: "#about" },
-  { id: "03", name: "Labs", href: "#technologies" },
-  { id: "04", name: "Tattva", href: "#product" },
+  { id: "01", name: "About", href: "#about" },
+  { id: "02", name: "Vision", href: "#vision" },
+  { id: "03", name: "Technology", href: "#technology" },
+  { id: "04", name: "Product", href: "#product" },
+  { id: "05", name: "Team", href: "#team" },
+  { id: "06", name: "Contact", href: "#contact" },
 ];
 
-export default function TailwindGlassNav() {
+export default function SovereignNav() {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
+  const contentRef = useRef(null);
   const linksRef = useRef([]);
+  const buttonRef = useRef(null);
 
-  useEffect(() => {
-    if (open) {
-      gsap.to(containerRef.current, {
-        width: "400px",
-        height: "340px",
-        duration: 0.8,
-        ease: "expo.out",
-      });
+  // We use a Master Timeline approach to ensure the close is a mirror of the open
+  const animateNav = useCallback((isOpen) => {
+    const tl = gsap.timeline({ defaults: { ease: "expo.inOut" } });
 
-      gsap.fromTo(linksRef.current, 
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, stagger: 0.08, delay: 0.3, ease: "power4.out" }
+    if (isOpen) {
+      // OPENING
+      tl.to(containerRef.current, {
+        width: "440px",
+        duration: 0.6,
+        ease: "expo.out"
+      })
+      .to(containerRef.current, {
+        height: "500px",
+        borderRadius: "32px",
+        duration: 0.7,
+      }, "-=0.3")
+      .to(contentRef.current, {
+        opacity: 1,
+        y: 0,
+        pointerEvents: "auto",
+        duration: 0.4,
+      }, "-=0.5")
+      .fromTo(linksRef.current, 
+        { x: -20, opacity: 0 },
+        { x: 0, opacity: 1, stagger: 0.05, duration: 0.6, ease: "power4.out" },
+        "-=0.4"
       );
     } else {
-      gsap.to(containerRef.current, {
-        width: "140px",
+      // CLOSING - Symmetrical and Smooth
+      tl.to(linksRef.current, {
+        x: 20,
+        opacity: 0,
+        stagger: 0.02,
+        duration: 0.3,
+        ease: "power2.in"
+      })
+      .to(contentRef.current, {
+        opacity: 0,
+        y: 15,
+        duration: 0.3,
+        pointerEvents: "none"
+      }, "-=0.2")
+      .to(containerRef.current, {
         height: "52px",
         duration: 0.6,
-        ease: "power4.inOut"
-      });
+      }, "-=0.1")
+      .to(containerRef.current, {
+        width: "140px",
+        borderRadius: "26px",
+        duration: 0.5,
+      }, "-=0.4");
     }
-  }, [open]);
+  }, []);
+
+  useEffect(() => {
+    animateNav(open);
+  }, [open, animateNav]);
+
+  const toggleNav = () => setOpen(!open);
+
+  // MAGNETIC PHYSICS
+  const handleMouseMove = (e) => {
+    const { clientX, clientY } = e;
+    const { left, top, width, height } = buttonRef.current.getBoundingClientRect();
+    const x = (clientX - (left + width / 2)) * 0.35;
+    const y = (clientY - (top + height / 2)) * 0.35;
+    gsap.to(buttonRef.current, { x, y, duration: 0.4 });
+  };
+
+  const handleMouseLeave = () => {
+    gsap.to(buttonRef.current, { x: 0, y: 0, duration: 0.6, ease: "elastic.out(1, 0.3)" });
+  };
 
   return (
-    // Ensure fonts are loaded in your layout.js or via @next/font
-    <header className="fixed top-0 left-0 w-full z-[100] p-10 flex justify-between items-start font-sans">
+    <header className="fixed top-0 left-0 w-full z-[100] p-8 md:p-12 flex justify-between items-start pointer-events-none font-sans">
       
-      {/* LOGO: Clean, high-contrast black for the light layout */}
-      <div className="pt-2">
-        <Link href="/" className="group flex flex-col">
-          <span className="text-[9px] font-mono tracking-[0.5em] text-black/30 mb-1">CAMBRIAN</span>
-          <div className="flex items-baseline gap-1">
-            <span className="text-xl font-medium tracking-tighter text-black uppercase">Skills</span>
-            <span className="text-xl font-extralight italic text-black/40">DA</span>
+      {/* LOGO SECTION */}
+      <div className="pt-2 pointer-events-auto">
+        <Link href="/" className="group flex flex-col gap-1 transition-transform active:scale-95">
+          <div className="flex items-center gap-2">
+            <Image
+              src="/cambrian-logo.png"   
+              alt="Cambrian Logo"
+              width={120}          
+              height={40}         
+              priority             
+              className="grayscale group-hover:grayscale-0 transition-all duration-500"
+            />
           </div>
         </Link>
       </div>
 
-      {/* THE PILL: Balanced for a white background */}
+      {/* THE NAV PILL */}
       <div
         ref={containerRef}
-        className={`
-          relative overflow-hidden
-          bg-white/80 backdrop-blur-3xl 
-          border border-black/[0.06]
-          shadow-[0_20px_50px_rgba(0,0,0,0.05)]
-          flex flex-col origin-top-right transition-all duration-500
-          ${open ? "rounded-[32px]" : "rounded-[26px]"}
-        `}
+        className="relative overflow-hidden bg-white/95 backdrop-blur-3xl  shadow-[0_30px_90px_-20px_rgba(0,0,0,0.12)] flex flex-col pointer-events-auto"
+        style={{ width: "140px", height: "52px", borderRadius: "26px" }}
       >
-        {/* PILL TRIGGER */}
+        {/* MAGNETIC TRIGGER */}
         <button 
-          onClick={() => setOpen(!open)}
-          className="absolute top-0 right-0 w-[140px] h-[52px] flex items-center justify-between px-6 group"
+          ref={buttonRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          onClick={toggleNav}
+          className="absolute top-0 right-0 w-[140px] h-[52px] flex items-center justify-between px-7 z-50 group"
         >
-          <span className="text-[10px] font-mono tracking-widest text-black/40 group-hover:text-black transition-colors">
-            {open ? "CLOSE" : "MENU"}
+          <span className="text-[10px] font-mono tracking-[0.3em] text-zinc-900 font-bold uppercase">
+            {open ? "Close" : "Index"}
           </span>
           <div className="flex flex-col gap-1.5 items-end">
-             <span className={`h-[1px] bg-black transition-all duration-500 ${open ? 'w-4 rotate-45 translate-y-[2px]' : 'w-5'}`} />
-             <span className={`h-[1px] bg-black transition-all duration-500 ${open ? 'w-4 -rotate-45 -translate-y-[4.5px]' : 'w-3'}`} />
+             <span className={`h-[1.5px] bg-zinc-900 transition-all duration-500 ${open ? 'w-5 rotate-45 translate-y-[3.5px]' : 'w-5'}`} />
+             <span className={`h-[1.5px] bg-zinc-900 transition-all duration-500 ${open ? 'w-5 -rotate-45 -translate-y-[3.5px]' : 'w-3'}`} />
           </div>
         </button>
 
-        {/* CONTENT (Only rendered when expanding) */}
-        {open && (
-          <nav className="mt-20 px-10 flex flex-col gap-6">
+        {/* NAVIGATION CONTENT */}
+        <div 
+          ref={contentRef} 
+          className="mt-24 px-10 opacity-0 pointer-events-none translate-y-4"
+        >
+          <nav className="flex flex-col">
             {links.map((link, i) => (
               <Link
                 key={link.id}
                 href={link.href}
-                ref={el => linksRef.current[i] = el}
-                onClick={() => setOpen(false)}
-                className="group flex items-center gap-6 py-2 border-b border-black/[0.03] hover:border-black/10 transition-colors"
+                ref={el => (linksRef.current[i] = el)}
+                onClick={() => setOpen(false)} // This triggers the useEffect -> animateNav(false)
+                className="group relative flex items-center justify-between py-2 border-b border-zinc-100 last:border-0"
               >
-                <span className="text-[10px] font-mono text-black/20 group-hover:text-cyan-600 transition-colors">
-                  {link.id}
-                </span>
-                <span className="text-4xl font-extralight tracking-tighter text-black/60 group-hover:text-black group-hover:pl-4 transition-all duration-700">
-                  {link.name}
-                </span>
+                <div className="flex items-center gap-6">
+                  <span className="text-[10px] font-mono text-zinc-300 font-bold">({link.id})</span>
+                  <span className="text-4xl font-light tracking-tighter text-zinc-400 group-hover:text-zinc-900 group-hover:translate-x-3 transition-all duration-500">
+                    {link.name}
+                  </span>
+                </div>
+                <div className="opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500">
+                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-blue-600">
+                      <path d="M5 12H19M19 12L13 6M19 12L13 18" strokeLinecap="round" strokeLinejoin="round"/>
+                   </svg>
+                </div>
               </Link>
             ))}
-            
-            <div className="mt-6 flex justify-between items-center opacity-30">
-                <span className="text-[8px] font-mono tracking-widest uppercase italic">Node: 03-22-26</span>
-                <div className="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-[0_0_10px_rgba(6,182,212,0.5)]" />
-            </div>
           </nav>
-        )}
+
+          {/* SYSTEM FOOTER */}
+          
+        </div>
       </div>
     </header>
   );

@@ -531,7 +531,7 @@ export default function CoreTechnologies() {
   ];
 
   return (
-    <section ref={containerRef} className="relative bg-[#fdfdfd] py-32 overflow-hidden font-sans">
+    <section id="technology" ref={containerRef} className="z-31 relative bg-[#fdfdfd] py-32   overflow-hidden font-sans">
       
       {/* BACKGROUND GRID TEXTURE */}
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
@@ -540,14 +540,8 @@ export default function CoreTechnologies() {
       {/* HEADER SECTION */}
       <div className="max-w-7xl mx-auto px-6 mb-52">
         <div className="flex flex-col items-center">
-          <div className="flex items-center gap-3 mb-6">
-            <Cpu size={14} className="text-blue-600 animate-pulse" />
-            <span className="font-mono text-[10px] tracking-[0.5em] text-blue-600 font-bold uppercase">
-              Core_Infrastructure_v2.0
-            </span>
-          </div>
           <h2 className="text-5xl lg:text-[7vw] font-bold text-[#1a3d6d] tracking-tighter leading-none text-center">
-            TECH <span className="font-serif italic font-light text-blue-500">Specs</span>
+            Our <span className="font-serif italic font-light text-blue-500">Technology</span>
           </h2>
         </div>
       </div>

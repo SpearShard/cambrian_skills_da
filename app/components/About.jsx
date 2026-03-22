@@ -164,58 +164,42 @@ if (typeof window !== "undefined") {
 
 export default function AboutSection() {
   const containerRef = useRef(null);
-  const imageRef = useRef(null);
-  const wrapperRef = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // 1. THE CINEMATIC EXPANSION
-      // Starts as a small, rounded container and grows to full width/height
-      gsap.fromTo(wrapperRef.current, 
-        { 
-          width: "70%", 
-          height: "60vh", 
-          borderRadius: "60px",
-          y: 100 
-        },
-        { 
-          width: "100%", 
-          height: "100vh", 
-          borderRadius: "0px",
-          y: 0,
-          scrollTrigger: {
-            trigger: wrapperRef.current,
-            start: "top 90%",
-            end: "top 10%",
-            scrub: 1.5,
-          }
-        }
-      );
-
-      // Subtle parallax on the image inside the expanding wrapper
-      gsap.fromTo(imageRef.current, 
-        { scale: 1.4 }, 
-        { 
-          scale: 1, 
-          scrollTrigger: {
-            trigger: wrapperRef.current,
-            start: "top 90%",
-            end: "bottom 0%",
-            scrub: true 
-          }
-        }
-      );
-
-      // 2. TEXT REVEAL
-      gsap.from(".reveal-item", {
-        y: 40,
-        opacity: 0,
+      // 1. TEXT SLIDE UP
+      gsap.from(".reveal-text", {
+        yPercent: 100,
         stagger: 0.1,
-        duration: 1.2,
-        ease: "expo.out",
+        duration: 1.5,
+        ease: "power4.out",
         scrollTrigger: {
-          trigger: ".reveal-item",
-          start: "top 85%"
+          trigger: ".reveal-text",
+          start: "top 90%",
+        }
+      });
+
+      // 2. IMAGE REVEAL
+      gsap.to(".image-mask", {
+        xPercent: 100,
+        duration: 2,
+        ease: "expo.inOut",
+        scrollTrigger: {
+          trigger: ".image-mask",
+          start: "top 80%",
+        }
+      });
+
+      // 3. PILLAR CARDS STAGGER
+      gsap.from(".pillar-card", {
+        y: 60,
+        opacity: 0,
+        stagger: 0.2,
+        duration: 1.2,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".pillars-grid",
+          start: "top 75%",
         }
       });
     }, containerRef);
@@ -223,96 +207,113 @@ export default function AboutSection() {
     return () => ctx.revert();
   }, []);
 
+  const pillars = [
+    { title: "Digital Intelligence", desc: "Advanced forensic methodologies and incident response protocols for sovereign data protection.", icon: "01" },
+    { title: "Cognitive AI", desc: "Developing neural architectures that bridge the gap between human intuition and machine precision.", icon: "02" },
+    { title: "Orbital Systems", desc: "Next-generation satellite communication frameworks and space-grade security modules.", icon: "03" },
+    { title: "Industrial IoT", desc: "Securing the backbone of smart cities through hardware-level encryption and real-time monitoring.", icon: "04" }
+  ];
+
   return (
     <section 
+      id="about"
       ref={containerRef} 
-      id="about" 
-      className="relative bg-[#fafafa] text-[#1a1a1a] pb-32 overflow-hidden font-sans"
+      className="relative bg-[#fdfdfd]  text-[#1a1a1a] z-30   font-sans overflow-hidden"
     >
-      {/* 1. TOP NARRATIVE HEADER */}
-      <div className="max-w-7xl mx-auto px-6 pt-32 mb-20">
-        <div className="grid lg:grid-cols-12 gap-10 items-end">
-          <div className="lg:col-span-8">
-            <div className="reveal-item flex items-center gap-3 mb-8">
-              <span className="h-[1px] w-12 bg-blue-600" />
-              <span className="text-[10px] font-mono tracking-[0.5em] uppercase text-blue-600 font-bold">01 / About Us</span>
-            </div>
-            <h2 className="reveal-item text-6xl lg:text-[8vw] font-medium tracking-tight leading-[0.9]">
-              Defining the <br />
-              <span className="font-serif italic text-blue-600 font-light">Future</span> Standard.
+      <div className="max-w-[1400px]  mx-auto px-8">
+        
+        {/* HEADER SECTION */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-32 border-b border-zinc-100 pb-20">
+          <div className="lg:col-span-7 overflow-hidden">
+            <h2 className="text-[8vw] lg:text-[5.5vw] font-medium tracking-tighter leading-[0.9]">
+              <div className="reveal-text">About</div>
+              <div className="reveal-text italic font-serif text-blue-600">Cambrian</div>
+              <div className="reveal-text">Skills DA</div>
             </h2>
           </div>
-          <div className="lg:col-span-4">
-            <p className="reveal-item text-xl text-zinc-500 leading-relaxed font-light border-l border-zinc-200 pl-8">
-              Cambrian SkillsDA is a future-focused collective 
-              founded by <span className="text-zinc-900 font-medium">SkillsDA®</span>.
+          <div className="lg:col-span-5 flex flex-col justify-end">
+            <p className="text-zinc-400 font-mono text-[9px] tracking-[0.5em] uppercase mb-8 opacity-50">
+              Establishment // 2026_Ref
+            </p>
+            <p className="text-xl text-zinc-500 leading-relaxed font-light max-w-sm">
+              We translate complex cyber-threats into navigable strategic roadmaps, ensuring that innovation never comes at the cost of integrity.
             </p>
           </div>
         </div>
-      </div>
 
-      {/* 2. THE EXPANDING IMAGE WRAPPER (Centered initially) */}
-      <div className="relative flex justify-center w-full mb-32">
-        <div 
-          ref={wrapperRef} 
-          className="main-image-wrapper relative overflow-hidden bg-white shadow-[0_50px_100px_-20px_rgba(0,0,0,0.1)]"
-        >
-          <img 
-            ref={imageRef}
-            src="https://www.cstcs.in/Images/Technology.jpg" 
-            alt="The Lab" 
-            className="w-full h-full object-cover"
-          />
-          
-          {/* Internal Milk-Glass HUD (Fades in when expanded) */}
-          <div className="absolute bottom-12 left-12 reveal-item backdrop-blur-xl bg-white/40 border border-white/60 p-6 rounded-2xl shadow-xl hidden md:block">
-            <div className="flex flex-col gap-1">
-              <span className="text-[8px] font-mono tracking-widest uppercase text-zinc-500">Node_Observation</span>
-              <span className="text-xs font-mono text-zinc-900 font-bold italic">Lvl_04 Research Active</span>
+        {/* IMAGE & CORE VALUES SECTION */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-20 mb-40">
+          <div className="lg:col-span-8 relative aspect-[16/9] overflow-hidden group">
+            <div className="image-mask absolute inset-0 bg-[#fdfdfd] z-10" />
+            <img 
+              src="https://www.cstcs.in/Images/Technology.jpg" 
+              alt="Lab" 
+              className="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 transition-all duration-1000"
+            />
+            <div className="absolute bottom-8 left-8 text-white z-20">
+                <span className="font-mono text-[10px] uppercase tracking-widest opacity-60">System Context: Deep Labs</span>
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 space-y-12">
+            <div>
+              <h4 className="font-mono text-[10px] text-blue-600 uppercase tracking-widest mb-4">Our Mission</h4>
+              <p className="text-2xl font-light tracking-tight text-zinc-800 leading-tight">
+                To build a resilient digital future through <span className="italic">uncompromising</span> research and sovereign expertise.
+              </p>
+            </div>
+            <div className="pt-8 border-t border-zinc-100">
+              <h4 className="font-mono text-[10px] text-zinc-400 uppercase tracking-widest mb-4">Core Competency</h4>
+              <ul className="space-y-3">
+                {["Neural Forensics", "Quantum-Safe Crypto", "Sovereign Cloud", "Threat Modeling"].map((item, i) => (
+                  <li key={i} className="flex items-center gap-3 text-sm font-medium text-zinc-500">
+                    <span className="w-1 h-1 bg-blue-600 rounded-full" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* 3. THE CORE STORY (Milk-Glass Layout) */}
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-24 items-start">
-          
-          {/* Main Story (Floating Milk Glass) */}
-          <div className="lg:col-span-8 reveal-item">
-            <div className="backdrop-blur-3xl bg-white/70 border border-white/80 p-10 lg:p-20 rounded-[40px] shadow-[0_40px_80px_-15px_rgba(0,0,0,0.04)]">
-              <p className="text-2xl lg:text-4xl font-light leading-snug text-zinc-800 mb-12 italic">
-                "We empower organizations to address <span className="text-blue-600 font-medium">emerging challenges</span> in cybersecurity and advanced technology through technical expertise."
-              </p>
-              <div className="h-[1px] w-24 bg-blue-100 mb-10" />
-              <p className="text-zinc-400 text-sm md:text-base leading-loose max-w-xl">
-                Driving innovation through advanced product development, cutting-edge research, and specialized services in Digital Forensics, Space Technology, and AI.
-              </p>
-            </div>
-          </div>
-
-          {/* Minimalist Stats */}
-          <div className="lg:col-span-4 flex flex-col justify-between gap-12 pt-10">
-            {[
-              { val: "100+", label: "Projects Completed" },
-              { val: "50+", label: "Clients Worldwide" },
-              { val: "20+", label: "Subject Experts" }
-            ].map((stat, i) => (
-              <div key={i} className="reveal-item group flex flex-col gap-2">
-                <div className="flex items-end gap-4">
-                  <span className="text-5xl font-light tracking-tighter text-zinc-900 group-hover:text-blue-600 transition-colors duration-500">{stat.val}</span>
-                  <div className="h-[1px] flex-1 bg-zinc-100 group-hover:bg-blue-100 transition-all" />
-                </div>
-                <span className="text-[10px] uppercase tracking-[0.4em] text-zinc-400 font-bold">{stat.label}</span>
+        {/* THE PILLARS: FILLING THE EMPTY SPACE */}
+        <div className="pillars-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-zinc-100 border border-zinc-100 mb-40">
+          {pillars.map((pillar, i) => (
+            <div key={i} className="pillar-card bg-[#fdfdfd] p-10 flex flex-col justify-between group hover:bg-zinc-50 transition-colors duration-500 min-h-[320px]">
+              <div>
+                <span className="font-mono text-[10px] text-zinc-300 group-hover:text-blue-600 transition-colors">[{pillar.icon}]</span>
+                <h3 className="text-2xl font-medium tracking-tight mt-6 mb-4">{pillar.title}</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">{pillar.desc}</p>
               </div>
-            ))}
+              <div className="w-0 group-hover:w-full h-px bg-blue-600 transition-all duration-700" />
+            </div>
+          ))}
+        </div>
+
+        {/* FINAL STORY BLOCK */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-4">
+             <h3 className="text-4xl tracking-tighter font-light leading-none">The Future is <br/><span className="italic text-zinc-400">Autonomous.</span></h3>
+          </div>
+          <div className="lg:col-span-8">
+            <p className="text-zinc-500 text-xl md:text-2xl leading-relaxed font-light">
+              We don't just respond to the future; we architect it. By integrating <span className="text-zinc-900 font-medium">Space Tech</span> with <span className="text-zinc-900 font-medium">Industrial AI</span>, we provide a unified defense layer for modern infrastructure. Every line of code is a protocol for safety.
+            </p>
           </div>
         </div>
+
       </div>
+
+      {/* BACKGROUND DECOR (Subtle) */}
+      <div className="absolute top-1/2 left-0 w-full h-px text-[#1a3d6d] opacity-100" />
+      <div className="absolute -right-20 top-40  text-[20vw] font-bold text-[#1a3d6d] select-none -z-10 tracking-tighter opacity-[0.05]">
+        CB_SK_DA
+      </div>
+
+      
 
       <style jsx global>{`
         @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Geist+Mono:wght@100..900&display=swap');
-        
         .font-sans { font-family: 'Instrument Sans', sans-serif; }
         .font-serif { font-family: 'Newsreader', serif; }
         .font-mono { font-family: 'Geist Mono', monospace; }
