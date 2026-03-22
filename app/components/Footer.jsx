@@ -15,7 +15,7 @@ export default function Footer() {
           Website designed and made by{" "}
           <span className="font-semibold text-[#1a3d6d]">
             <a
-  href="https://rockspace.dev"
+  href="https://rockspace.in"
   target="_blank"
   className="font-semibold text-[#1a3d6d] hover:underline"
 >
