@@ -424,9 +424,7 @@ import Wwa from "./WhoWeAre";
 import Vision from "./Vision";
 import Mission from "./Mission";
 import Rnd from "./ResearchDev";
-import WCU from "./WhyChooseUs";
-import IOTSS from "./IoTSimulatorSection";
-import PTS from "./ProductTattvaSpotlight";
+
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -618,7 +616,7 @@ export default function CoreTechnologies() {
           ))}
         </div>
       </div>
-      <Wwa /> <Vision /> <Mission /> <Rnd /> <WCU /> <IOTSS /> <PTS />
+      <Wwa /> <Vision /> <Mission /> <Rnd /> 
     </section>
 
   );

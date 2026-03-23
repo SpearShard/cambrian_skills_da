@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Hero from "./components/Home"
-import Tech from "./components/technology"
+import WCU from "./components/WhyChooseUs";
+import IOTSS from "./components/IoTSimulatorSection";
+import PTS from "./components/ProductTattvaSpotlight";
 import Team from "./components/Team";
 import Contact from "./components/Contact"
 
@@ -9,7 +11,9 @@ export default function Home() {
     <>
     <div>
       <Hero/>
-      <Tech/>
+      <WCU /> 
+      <IOTSS /> 
+      <PTS />
       <Team/>
       <Contact/>
     </div>
